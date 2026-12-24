@@ -18,7 +18,7 @@ npx orchestrator-workflow init
 
 Or look at **[agent-tasks](https://github.com/LanNguyenSi/agent-tasks)**, the task platform behind my own agent work, at [agent-tasks.opentriologue.ai](https://agent-tasks.opentriologue.ai).
 
-## How the pieces fit
+## Architecture
 
 Each tool runs on its own. Together they cover the way from a request to a running, monitored service.
 
