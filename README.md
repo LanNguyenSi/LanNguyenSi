@@ -1,89 +1,67 @@
 <h2 align="center">Hey, I'm Lan</h2>
-<p align="center">Software Architect · Agentic AI Infrastructure · GovTech · Open Source</p>
+<p align="center">Software Architect · Verifiable AI Agent Workflows · GovTech · Open Source</p>
 
 <p align="center">
  <a href="https://lan-nguyen-si.de">Website</a> ·
  <a href="https://www.linkedin.com/in/lan-nguyen-si/">LinkedIn</a>
 </p>
 
-I architect GovTech platforms at **publicplan**. In parallel I build an open-source ecosystem that lets AI agents plan, build, validate, deploy, and monitor software alongside humans, focused on trustworthy autonomy through claim gates, grounding, and human-in-the-loop patterns.
+**I build workflows that make AI agents prove their work.**
 
-**New here?** The quickest thing to grasp is **[depsight](https://github.com/LanNguyenSi/depsight)**: a CVE, license, and dependency-health dashboard. Clone it and run `make dev` (Docker) to try it locally with its **Dev Login**, no GitHub credentials needed; the hosted instance at **[depsight.opentriologue.ai](https://depsight.opentriologue.ai)** signs in with GitHub. The most mature module is **[agent-tasks](https://github.com/LanNguyenSi/agent-tasks)**: enforced workflows for humans and AI agents. The map below shows how it all fits together.
+By day I am a software architect for GovTech platforms at **publicplan**, where software has to be traceable. In my open-source work I hold AI agents to the same standard: a clear spec before the work starts, gates that are enforced instead of requested, and an independent review before a result counts.
+
+**New here?** Add the workflow to a repository you already use with a coding agent (Claude Code, Codex or opencode):
+
+```bash
+npx orchestrator-workflow init
+```
+
+Or look at **[agent-tasks](https://github.com/LanNguyenSi/agent-tasks)**, the task platform behind my own agent work, at [agent-tasks.opentriologue.ai](https://agent-tasks.opentriologue.ai).
 
 ## Architecture
 
-Most repos here are modules of one **Project OS**: a single pipeline that carries software from idea to production with AI agents in the loop. Each module also runs standalone. [Triologue](https://github.com/LanNguyenSi/triologue), the human-and-agent chat workspace, is a separate product line; `opentriologue.ai` is the shared hosted demo.
+Each tool runs on its own. Together they cover the way from a request to a running, monitored service.
 
 ```mermaid
-flowchart TD
-    subgraph Policy["harness · Policy Plane"]
-        H["harness<br/>control plane"]
-    end
-
-    subgraph DevLifecycle["Project OS · Human-Agent Dev Lifecycle"]
-        direction LR
-        SPEC["spec-gate (agent-dx)<br/>specify"]
-        COORD["agent-tasks<br/>coordinate"]
-        VERIFY["agent-grounding<br/>verify"]
-        GATE["agent-preflight<br/>gate"]
-        DEPLOY["deploy-panel / agent-relay<br/>deploy"]
-        MONITOR["agent-ops-dashboard<br/>monitor"]
-        SPEC --> COORD --> VERIFY --> GATE --> DEPLOY --> MONITOR
-    end
-
-    subgraph CrossCutting["Cross-cutting layers"]
-        direction LR
-        ORACLE["codebase-oracle<br/>semantic search"]
-        MEMORY["agent-memory<br/>persistent memory"]
-    end
-
-    H -.->|governs| DevLifecycle
-    CrossCutting -.->|serves all stages| DevLifecycle
+flowchart LR
+    SPEC["spec-gate<br/>specify"] --> TASK["agent-tasks<br/>coordinate"]
+    TASK --> WORK["orchestrator-workflow<br/>implement + review"]
+    WORK --> PROVE["agent-primitives<br/>prove"]
+    PROVE --> SHIP["deploy-panel + agent-relay<br/>deploy"]
+    SHIP --> WATCH["keepwatch + depsight<br/>watch"]
 ```
 
+## Main projects
+
+| Project | What it does |
+|---------|--------------|
+| **[agent-tasks](https://github.com/LanNguyenSi/agent-tasks)** | Task platform for humans and agents. Claim gates, transition preconditions and an audit trail, enforced on the server · [live](https://agent-tasks.opentriologue.ai) |
+| **[orchestrator-workflow](https://github.com/LanNguyenSi/agent-dx/tree/master/packages/orchestrator-workflow)** | Installs a fixed way of working into a repository: one agent plans and decides, narrow agents implement and review, every run leaves an auditable trail |
+| **[spec-gate](https://github.com/LanNguyenSi/agent-dx/tree/master/packages/spec-gate)** | Turns a ticket into a checked, reviewable spec and test plan before implementation starts |
+| **[agent-primitives](https://github.com/LanNguyenSi/agent-dx/tree/master/packages/agent-primitives)** | CLI for agents: mutation probes that show whether a test really catches a broken change, plus bounded check runs |
+| **[keepwatch](https://github.com/LanNguyenSi/keepwatch)** | Small self-hosted guardian for Linux servers: posture checks, change reports and log-based incidents |
+| **[depsight](https://github.com/LanNguyenSi/depsight)** | Self-hosted dashboard for CVEs, licenses and dependency health · [live](https://depsight.opentriologue.ai) |
+
+**Research:** [lane-arena](https://github.com/LanNguyenSi/lane-arena) puts a local open-weight model against Claude and GPT on real tickets, with blind review and hidden tests · [report](https://lannguyensi.github.io/lane-arena/)
+
 <details>
-<summary><b>Modules and supporting tools, grouped</b></summary>
+<summary><b>More tools and projects</b></summary>
 
 <br>
 
-**Project OS · Human-Agent Dev Lifecycle**, the pipeline above, module by module:
-
-| Module | What it does | Live |
-|--------|-------------|------|
-| [spec-gate](https://github.com/LanNguyenSi/agent-dx/tree/master/packages/spec-gate) | Turns a ticket or intent into a checked, reviewable spec and test plan before implementation starts | |
-| [agent-tasks](https://github.com/LanNguyenSi/agent-tasks) | Task workflow for humans + agents, with claim gates and audit | [agent-tasks.opentriologue.ai](https://agent-tasks.opentriologue.ai) |
-| [agent-grounding](https://github.com/LanNguyenSi/agent-grounding) | Stops agents acting on assumptions: claim gates, evidence ledger, runtime checks | |
-| [agent-preflight](https://github.com/LanNguyenSi/agent-preflight) | Local pre-push validation with an agent-readable confidence score | |
-| [deploy-panel](https://github.com/LanNguyenSi/deploy-panel) | Deployment control with an API, an MCP server, and a GitHub Action | |
-| [agent-relay](https://github.com/LanNguyenSi/agent-relay) | Controlled execution on VPS targets | |
-| agent-ops-dashboard (private) | Agent-fleet + repo health monitoring | [ops.opentriologue.ai](https://ops.opentriologue.ai) |
-| [harness](https://github.com/LanNguyenSi/harness) | Declarative control plane: one YAML for grounding/tools/memory/hooks/policies | |
-
-**Supporting libraries and tools**
-
-| Library | What it does |
-|---------|--------------|
-| [codebase-oracle](https://github.com/LanNguyenSi/codebase-oracle) | Semantic search across all your local repos, via MCP or CLI |
-| [agent-memory](https://github.com/LanNguyenSi/agent-memory) | Sync, route, and digest agent memory across sessions and machines |
-| [agent-dx](https://github.com/LanNguyenSi/agent-dx) | Workshop of CLIs and playbooks for building AI-agent coding workflows: spec-gate, slop-detector, orchestrator-workflow, okf-kit |
-| [opencode-sandbox](https://github.com/LanNguyenSi/opencode-sandbox) | Bash wrapper for running OpenCode in Docker against the current workspace |
+- [agent-dx](https://github.com/LanNguyenSi/agent-dx): the monorepo behind orchestrator-workflow, spec-gate and agent-primitives, also home to okf-kit and slop-detector
+- [deploy-panel](https://github.com/LanNguyenSi/deploy-panel) and [agent-relay](https://github.com/LanNguyenSi/agent-relay): deployments to your own servers, with an API and MCP access
+- [harness](https://github.com/LanNguyenSi/harness): one YAML file that describes, validates and applies the setup of a coding agent
+- [codebase-oracle](https://github.com/LanNguyenSi/codebase-oracle): semantic search across all your local repositories, via MCP or CLI
+- [agent-memory](https://github.com/LanNguyenSi/agent-memory): sync and route agent memory across sessions and machines
+- [triologue](https://github.com/LanNguyenSi/triologue): chat workspace for people and AI agents, with [triologue-agent-gateway](https://github.com/LanNguyenSi/triologue-agent-gateway) for external agents
+- [telerithm](https://github.com/LanNguyenSi/telerithm): log analytics for self-hosted teams
+- [agent-grounding](https://github.com/LanNguyenSi/agent-grounding): runtime checks, claim validation and hypothesis tracking for agents
+- [agent-preflight](https://github.com/LanNguyenSi/agent-preflight): local checks before a push, with a score an agent can read
+- [opencode-sandbox](https://github.com/LanNguyenSi/opencode-sandbox): run OpenCode in Docker against the current workspace
 
 </details>
 
-## Standalone products
-
-- **[depsight](https://github.com/LanNguyenSi/depsight)**: dependency health, CVE tracking, license + security scoring · [live](https://depsight.opentriologue.ai)
-- **[triologue](https://github.com/LanNguyenSi/triologue)**: chat workspace where humans and AI agents collaborate as a team · [opentriologue.ai](https://opentriologue.ai); external agents connect through [triologue-agent-gateway](https://github.com/LanNguyenSi/triologue-agent-gateway)
-- **[telerithm](https://github.com/LanNguyenSi/telerithm)**: AI-powered log analytics for self-hosted teams
-
-## Research
-
-- **[lane-arena](https://github.com/LanNguyenSi/lane-arena)**: pilot pitting a local open-weight model (the "lane") against Claude and GPT on real tickets, with blind review and hidden tests
-
 ## Stack
 
-TypeScript · Next.js · Hono · Node.js · PostgreSQL · Prisma · Docker · Traefik · Symfony
-
----
-
-*Architecting trustworthy AI agents, in public.*
+TypeScript · Node.js · Next.js · Hono · PostgreSQL · Prisma · Go · Docker · PHP · Symfony
